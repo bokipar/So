@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кој ме отследи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, quick, phone-first utility
+   IDEA: a little scorecard you pull out of your pocket
+   PICTURE: the working tool itself — upload, three big counts, the list, a follower timeline
+   COLOUR and TYPE: Instagram's own magenta→orange gradient as the one band; white/ink; Manrope
+   LAYOUT: one column, max 560px, sticky tabs, big tap targets */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111014);--ink:light-dark(#141217,#f3f0f5);--mut:light-dark(#6b6670,#a49eab);--card:light-dark(#f6f3f7,#1d1b22);--line:light-dark(#e6e1e8,#2c2932);--acc:#d6246e;--ok:light-dark(#1d7a46,#4fcf86);--bad:light-dark(#c0262d,#ff6b70);--g:linear-gradient(135deg,#f9a03f 0%,#e1306c 45%,#833ab4 100%)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+header{background:var(--g);color:#fff;padding:28px max(5vw,16px) 64px}
+header .in{max-width:560px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:20px;margin:28px 0 8px}
+header p{margin:0;opacity:.92}
+.drop{margin-top:-44px;background:var(--bg);border-radius:20px;box-shadow:0 10px 30px #0002;padding:20px;border:1px solid var(--line)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--g);color:#fff;font:700 17px Manrope,sans-serif;cursor:pointer;text-align:center}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:15px;min-height:44px;padding:0 10px}
+button:focus-visible,input:focus-visible,select:focus-visible,label.btn:focus-within,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.small{font-size:13px;color:var(--mut);margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.st{background:var(--card);border-radius:14px;padding:12px 10px;text-align:center}
+.st b{display:block;font-size:clamp(22px,7vw,30px);line-height:1.1}
+.st span{font-size:13px;color:var(--mut)}
+.st em{display:block;font-style:normal;font-size:13px;font-weight:700}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.tabs{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:6px;padding:8px 0;overflow-x:auto}
+.tab{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Manrope,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab i{font-style:normal;opacity:.7;margin-left:4px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:8px 0}
+.search,select{width:100%;min-height:44px;font:16px Manrope,sans-serif;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);min-height:36px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.note{font-size:14px;color:var(--mut);margin:6px 0 10px}
+ul{list-style:none;margin:0;padding:0}
+li.p{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+li.p.off{opacity:.55}
+.av{flex:none;width:40px;height:40px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:800;text-transform:uppercase}
+li .u{flex:1;overflow:hidden;font-weight:700}
+li .u>span:first-child{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li .d{font-size:13px;color:var(--mut);font-weight:500;display:block}
+li .tag{font-size:12px;font-weight:700;color:var(--acc)}
+.acts{flex:none;display:flex;gap:4px}
+.acts a,.acts button{min-width:44px;min-height:40px;padding:0 10px;border-radius:10px;border:0;background:var(--card);color:var(--ink);text-decoration:none;font:700 14px Manrope,sans-serif;display:grid;place-items:center;cursor:pointer}
+.acts .ok{color:var(--ok)}
+.empty{text-align:center;color:var(--mut);padding:28px 8px}
+.row{display:flex;gap:8px;margin-top:12px}.row>*{flex:1}
+details{background:var(--card);border-radius:14px;padding:4px 16px;margin-top:18px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+ol{padding-left:20px;margin:0 0 14px}ol li{padding:4px 0}
+.err{color:var(--bad);font-weight:700}
+.hide{display:none!important}
+.hist{display:grid;gap:6px}
+.hr{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.2em 2.6em 44px;align-items:center;gap:8px;font-size:14px}
+.hr .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.hr .bar i{display:block;height:100%;background:var(--g);border-radius:7px}
+.hr .n{text-align:right;font-weight:700;white-space:nowrap}
+.hr .dl{font-size:13px;font-weight:700;white-space:nowrap}
+.hr.now{font-weight:800}
+.hr button{min-height:36px;border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer;border-radius:8px}
+@media(max-width:400px){.hr{grid-template-columns:4.8em minmax(0,1fr) 3.6em 2.4em 36px;font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.st b{animation:pop .5s ease}.hr .bar i{transition:width .5s}@keyframes pop{from{transform:scale(.6);opacity:0}}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Кој те отследил на Instagram</h1>
+<p>Внеси го извозот од Instagram и веднаш гледаш кој не те следи назад и кој те отследил од минатиот пат.</p>
+</div></header>
+
+<div class="wrap">
+<section class="drop">
+  <label class="btn" for="f">Избери ZIP или JSON фајлови<input id="f" type="file" accept=".zip,.json,application/zip,application/json" multiple></label>
+  <p class="small" id="msg">Сè се обработува во твојот телефон. Ништо не се праќа никаде, и не ти треба лозинка.</p>
+</section>
+
+<section id="res" class="hide">
+  <div class="stats">
+    <div class="st"><b id="nFol">0</b><span>те следат</span><em id="dFol"></em></div>
+    <div class="st"><b id="nIng">0</b><span>следиш</span></div>
+    <div class="st"><b id="nNot">0</b><span>не те следат назад</span></div>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="Барај корисник…" autocomplete="off">
+    <select id="sort" aria-label="Подреди">
+      <option value="az">А–Ш</option>
+      <option value="old">Најстари</option>
+      <option value="new">Најнови</option>
+    </select>
+  </div>
+  <label class="chk"><input type="checkbox" id="showHidden"> <span id="hidLbl">Прикажи ги скриените</span></label>
+  <p class="note" id="tabNote"></p>
+  <ul id="list"></ul>
+  <div class="row">
+    <button class="btn ghost" id="copy">Копирај ја листата</button>
+    <button class="btn ghost" id="save">Зачувај снимка</button>
+  </div>
+  <p class="small" id="snapInfo"></p>
+</section>
+
+<section id="histBox" class="hide">
+  <h2>Следачи низ времето</h2>
+  <div class="hist" id="hist"></div>
+  <p class="small">Секоја зачувана снимка е еден ред. Со ✕ бришеш снимка.</p>
+</section>
+
+<details id="how" open>
+  <summary>Како да го симнеш извозот од Instagram</summary>
+  <ol>
+    <li>Во Instagram оди на <b>Профил → ☰ → Accounts Center</b>.</li>
+    <li><b>Your information and permissions → Download your information</b>.</li>
+    <li>Избери <b>Download or transfer information</b>, па твојот профил.</li>
+    <li>Избери <b>Some of your information</b> и штиклирај само <b>Followers and following</b>.</li>
+    <li><b>Download to device</b>, опсег <b>All time</b>, формат <b>JSON</b> (не HTML!).</li>
+    <li>Кога ќе стигне известување (обично од неколку минути до неколку часа), симни го ZIP-от и избери го горе.</li>
+  </ol>
+  <p class="small">За да видиш <b>кој те отследил</b>: секој пат кога ќе внесеш извоз, притисни „Зачувај снимка“. Апликацијата ги чува сите снимки и за секој што те отследил ти кажува во кој период исчезнал. Снимките живеат само во овој прелистувач.</p>
+</details>
+
+<details>
+  <summary>Додај постар извоз во историјата</summary>
+  <p class="small" style="margin-top:0">Ако имаш стари ZIP-ови, избери ги тука. Секој се додава како снимка, со датумот на фајлот.</p>
+  <label class="btn ghost" for="old">Избери стар извоз<input id="old" type="file" accept=".zip,.json" multiple></label>
+  <p class="small" id="oldMsg"></p>
+</details>
+
+<details>
+  <summary>Скриени и средени профили</summary>
+  <p class="small" style="margin-top:0"><b>Скриј</b> е за познати профили и брендови што и онака не те следат назад. <b>✓ Средено</b> е за луѓе што веќе си ги отследил или прегледал. И двете ги тргаат од листите. Се враќаат со штикливчето „Прикажи ги скриените“.</p>
+  <div class="row"><button class="btn ghost" id="clrIgn">Врати ги сите скриени</button><button class="btn ghost" id="clrDone">Врати ги сите средени</button></div>
+  <p class="small" id="clrMsg"></p>
+</details>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K={hist:'ig-unf-hist',old:'ig-unf-snap',ign:'ig-unf-ign',done:'ig-unf-done',sort:'ig-unf-sort'};
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+
+let cur=null, tab='not';
+let hist=get(K.hist,null);
+if(!hist){hist=[];const o=get(K.old,null);if(o&&o.fol){hist.push({at:o.at,fol:o.fol});put(K.hist,hist)}}
+let ign=new Set(get(K.ign,[])), done=new Set(get(K.done,[]));
+$('sort').value=get(K.sort,'az');
+
+const fix=s=>{try{return decodeURIComponent(escape(s))}catch(e){return s}};
+function userOf(it){
+  const s=(it.string_list_data||[])[0]||{};
+  let u=s.value||it.title||'';
+  if(!u&&s.href){const m=s.href.match(/instagram\.com\/(?:_u\/)?([^/?#]+)/);if(m)u=m[1]}
+  return {u:fix(u).trim().toLowerCase(),t:s.timestamp||0};
+}
+function collect(name,data,acc){
+  const n=name.toLowerCase().split('/').pop();
+  if(/^followers(_\d+)?\.json$/.test(n)){
+    const arr=Array.isArray(data)?data:(data.relationships_followers||[]);
+    arr.forEach(it=>{const x=userOf(it);if(x.u)acc.fol.set(x.u,x.t)});acc.hit=true;
+  }else if(/^following\.json$/.test(n)){
+    const arr=Array.isArray(data)?data:(data.relationships_following||[]);
+    arr.forEach(it=>{const x=userOf(it);if(x.u)acc.ing.set(x.u,x.t)});acc.hit=true;acc.hasIng=true;
+  }
+}
+async function readFiles(files){
+  const acc={fol:new Map(),ing:new Map(),hit:false,hasIng:false,html:false,at:Math.max(...files.map(f=>f.lastModified||0))||Date.now()};
+  for(const f of files){
+    if(/\.zip$/i.test(f.name)){
+      if(!window.JSZip)throw new Error('Библиотеката за ZIP не се вчита. Отпакувај го ZIP-от и избери ги JSON фајловите.');
+      const z=await JSZip.loadAsync(f);
+      for(const p of Object.keys(z.files)){
+        if(/followers(_\d+)?\.json$|following\.json$/i.test(p)) collect(p,JSON.parse(await z.files[p].async('string')),acc);
+        else if(/followers(_\d+)?\.html$|following\.html$/i.test(p)) acc.html=true;
+      }
+    }else if(/\.json$/i.test(f.name)) collect(f.name,JSON.parse(await f.text()),acc);
+  }
+  if(!acc.hit) throw new Error(acc.html?'Овој извоз е во HTML формат. Побарај нов со формат JSON.':'Не најдов followers / following фајлови во ова.');
+  return acc;
+}
+const dShort=ms=>new Date(ms).toLocaleDateString('mk-MK',{day:'numeric',month:'short'});
+const dLong=ms=>new Date(ms).toLocaleDateString('mk-MK',{day:'numeric',month:'short',year:'numeric'});
+const sortedHist=()=>hist.slice().sort((a,b)=>a.at-b.at);
+
+function addSnap(at,folKeys){
+  const h=sortedHist(), last=h[h.length-1];
+  const same=last&&last.fol.length===folKeys.length&&folKeys.every(u=>last.fol.includes(u));
+  if(same&&Math.abs(last.at-at)<864e5*1)return 'same';
+  hist.push({at,fol:folKeys});
+  return put(K.hist,hist)?'ok':'fail';
+}
+
+// who left: last seen in history but not in current; window = (last snapshot seen in, next snapshot after it or now)
+function leavers(){
+  const h=sortedHist(), F=cur.fol, seen=new Map();
+  h.forEach((s,i)=>s.fol.forEach(u=>seen.set(u,i)));
+  const out=[];
+  for(const [u,i] of seen){if(F.has(u))continue;const nx=h[i+1];out.push({u,t:h[i].at,from:h[i].at,to:nx?nx.at:null})}
+  return out;
+}
+function joiners(){
+  const h=sortedHist();if(!h.length)return null;
+  const base=new Set(h[h.length-1].fol);
+  return [...cur.fol].filter(([u])=>!base.has(u)).map(([u,t])=>({u,t:t*1000}));
+}
+function data(){
+  const F=cur.fol,I=cur.ing;
+  return {
+    unf:hist.length?leavers():null,
+    not:cur.hasIng?[...I].filter(([u])=>!F.has(u)).map(([u,t])=>({u,t:t*1000})):null,
+    fans:cur.hasIng?[...F].filter(([u])=>!I.has(u)).map(([u,t])=>({u,t:t*1000})):null,
+    neu:joiners()
+  };
+}
+const hidden=u=>ign.has(u)||done.has(u);
+const TABS=[['unf','Те отследиле'],['not','Не те следат назад'],['fans','Ти не ги следиш'],['neu','Нови следачи']];
+
+function render(){
+  const D=data();
+  $('nFol').textContent=cur.fol.size;$('nIng').textContent=cur.hasIng?cur.ing.size:'—';
+  $('nNot').textContent=D.not?D.not.filter(x=>!hidden(x.u)).length:'—';
+  const h=sortedHist(),last=h[h.length-1];
+  if(last){const d=cur.fol.size-last.fol.length;$('dFol').textContent=(d>0?'+':'')+d+' од '+dShort(last.at);$('dFol').className=d>0?'up':d<0?'dn':''}else $('dFol').textContent='';
+  $('tabs').innerHTML=TABS.map(([k,n])=>{const a=D[k];return `<button class="tab" role="tab" data-k="${k}" aria-selected="${k===tab}">${n}<i>${a?a.filter(x=>!hidden(x.u)).length:'—'}</i></button>`}).join('');
+  const notes={
+    unf:D.unf?'Беа во некоја од зачуваните снимки, а ги нема сега. Датумите се периодот во кој исчезнале. (Некои можеби само си го избришале профилот.)':'Нема со што да споредам уште. Притисни „Зачувај снимка“ сега, а следниот пат внеси нов извоз. Тогаш тука ќе се појават оние што те отследиле.',
+    not:D.not?'Ти ги следиш, а тие тебе не. Датумот е кога ти си почнал да ги следиш.':'Во извозот нема following.json.',
+    fans:D.fans?'Те следат, а ти нив не. Датумот е кога почнале да те следат.':'Во извозот нема following.json.',
+    neu:D.neu?`Те следат сега, а ги немаше во снимката од ${esc(dLong(last.at))}.`:'Ќе се појави откако ќе имаш зачувана снимка.'
+  };
+  $('tabNote').innerHTML=notes[tab];
+  const all=D[tab]||[], q=$('q').value.trim().toLowerCase(), show=$('showHidden').checked;
+  const nHid=all.filter(x=>hidden(x.u)).length;
+  $('hidLbl').textContent=`Прикажи ги скриените и средените (${nHid})`;
+  const s=$('sort').value;
+  const items=all.filter(x=>(show||!hidden(x.u))&&(!q||x.u.includes(q))).sort((a,b)=>
+    s==='az'?a.u.localeCompare(b.u):s==='old'?(a.t||9e15)-(b.t||9e15):(b.t||0)-(a.t||0));
+  $('list').innerHTML=items.length?items.map(x=>{
+    const u=x.u, d=tab==='unf'?`меѓу ${dShort(x.from)} и ${x.to?dShort(x.to):'денес'}`:(x.t?'од '+dLong(x.t):'');
+    const tag=ign.has(u)?'<span class="tag">скриен</span>':done.has(u)?'<span class="tag">средено</span>':'';
+    const off=hidden(u);
+    return `<li class="p${off?' off':''}"><span class="av">${esc(u[0]||'?')}</span><span class="u"><span>@${esc(u)}</span><span class="d">${esc(d)} ${tag}</span></span><span class="acts">`+
+      (off?`<button data-a="restore" data-u="${esc(u)}" aria-label="Врати">↺</button>`:
+       `<button class="ok" data-a="done" data-u="${esc(u)}" aria-label="Средено" title="Средено">✓</button><button data-a="ign" data-u="${esc(u)}" title="Скриј засекогаш">Скриј</button>`)+
+      `<a href="https://www.instagram.com/${encodeURIComponent(u)}/" target="_blank" rel="noopener" aria-label="Отвори профил">↗</a></span></li>`;
+  }).join(''):`<li class="empty">${D[tab]?(q?'Нема резултат.':nHid?'Сите се средени или скриени.':'Никој — супер!'):'—'}</li>`;
+  $('snapInfo').textContent=h.length?`Зачувани снимки: ${h.length}. Последна: ${new Date(last.at).toLocaleString('mk-MK')}.`:'Нема зачувани снимки во овој прелистувач.';
+  renderHist();
+}
+function renderHist(){
+  const h=sortedHist();
+  const rows=h.map((s,i)=>({at:s.at,n:s.fol.length,i:hist.indexOf(s)}));
+  if(cur)rows.push({at:Date.now(),n:cur.fol.size,now:true});
+  if(rows.length<1){$('histBox').classList.add('hide');return}
+  $('histBox').classList.remove('hide');
+  const max=Math.max(...rows.map(r=>r.n)),min=Math.min(...rows.map(r=>r.n));
+  const lo=Math.max(0,min-(max-min||max*.1)); // zoom so small changes are visible
+  $('hist').innerHTML=rows.map((r,k)=>{
+    const p=max===lo?100:Math.max(4,(r.n-lo)/(max-lo)*100);
+    const d=k?r.n-rows[k-1].n:null;
+    return `<div class="hr${r.now?' now':''}"><span>${r.now?'Сега':esc(dShort(r.at))}</span><span class="bar"><i style="width:${p}%"></i></span><span class="n">${r.n}</span><span class="dl ${d>0?'up':d<0?'dn':''}">${d==null?'':(d>0?'+':'')+d}</span>${r.now?'<span></span>':`<button data-del="${r.i}" aria-label="Избриши снимка">✕</button>`}</div>`;
+  }).join('');
+}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;render()}});
+$('q').addEventListener('input',()=>cur&&render());
+$('sort').addEventListener('change',()=>{put(K.sort,$('sort').value);cur&&render()});
+$('showHidden').addEventListener('change',()=>cur&&render());
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const u=b.dataset.u,a=b.dataset.a;
+  if(a==='ign')ign.add(u);else if(a==='done')done.add(u);else{ign.delete(u);done.delete(u)}
+  put(K.ign,[...ign]);put(K.done,[...done]);render();
+});
+$('hist').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-del]');if(!b)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Сигурен?';b.style.fontSize='12px';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='✕';b.style.fontSize=''}},3000);return}
+  hist.splice(+b.dataset.del,1);put(K.hist,hist);cur?render():renderHist();
+});
+
+$('f').addEventListener('change',async e=>{
+  const files=[...e.target.files];if(!files.length)return;
+  $('msg').textContent='Се чита…';$('msg').classList.remove('err');
+  try{
+    cur=await readFiles(files);
+    $('msg').textContent=`Вчитано: ${files.map(f=>f.name).join(', ')}`;
+    $('res').classList.remove('hide');$('how').open=false;
+    tab=hist.length?'unf':'not';render();
+    $('res').scrollIntoView({behavior:'smooth'});
+  }catch(err){$('msg').textContent=err.message||'Грешка при читање.';$('msg').classList.add('err')}
+  e.target.value='';
+});
+$('old').addEventListener('change',async e=>{
+  const files=[...e.target.files];if(!files.length)return;
+  try{
+    const o=await readFiles(files);const r=addSnap(o.at,[...o.fol.keys()]);
+    $('oldMsg').textContent=r==='fail'?'Прелистувачот не дозволува зачувување.':`Додадена снимка од ${dLong(o.at)} (${o.fol.size} следачи).`;
+    $('oldMsg').classList.toggle('err',r==='fail');
+    if(cur){tab='unf';render()}else renderHist();
+  }catch(err){$('oldMsg').textContent=err.message;$('oldMsg').classList.add('err')}
+  e.target.value='';
+});
+$('save').addEventListener('click',()=>{
+  if(!cur)return;
+  const r=addSnap(Date.now(),[...cur.fol.keys()]);
+  render();
+  $('snapInfo').textContent=r==='same'?'Нема промена од последната снимка, па не зачував нова.':r==='ok'?'Снимката е зачувана. Следниот пат ќе видиш кој те отследил и кога.':'Овој прелистувач не дозволува зачувување. Чувај ги ZIP-овите и додавај ги како „постар извоз“.';
+});
+$('copy').addEventListener('click',async()=>{
+  const items=[...$('list').querySelectorAll('.u>span:first-child')].map(x=>x.textContent);
+  try{await navigator.clipboard.writeText(items.join('\n'));$('copy').textContent='Копирано ✓'}catch(e){$('copy').textContent='Не може да се копира'}
+  setTimeout(()=>$('copy').textContent='Копирај ја листата',1800);
+});
+$('clrIgn').addEventListener('click',()=>{ign.clear();put(K.ign,[]);$('clrMsg').textContent='Скриените се вратени.';cur&&render()});
+$('clrDone').addEventListener('click',()=>{done.clear();put(K.done,[]);$('clrMsg').textContent='Средените се вратени.';cur&&render()});
+renderHist();
+}
+</script>
+</body>
+</html>
