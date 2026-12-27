@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="mk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кафе</title>
+<meta name="apple-mobile-web-app-title" content="Кафе">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b1a12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#2b1a12;color:#fbf1e4;font:16px/1.45 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+h1{font-size:24px;margin:0 0 16px}
+.home{border-radius:24px;padding:24px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px 8px;background:linear-gradient(160deg,#24526b,#16202e)}
+.home.light{background:linear-gradient(160deg,#fdf6ea,#c9dfe6);color:#1c1c1c}
+figure{margin:0;text-align:center;font-size:13px;min-width:0}
+figure canvas{display:block;width:64px;height:64px;margin:0 auto 6px}
+figcaption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small{display:block;font-size:12px;opacity:.75}
+label{display:block;margin-top:16px;font-size:15px}
+input[type=text]{width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid #8a6a55;background:#3a261b;color:inherit;font:inherit}
+input[type=range]{width:100%;height:32px;accent-color:#f0a94b}
+input[type=color]{width:64px;height:44px;border:0;background:none;display:block}
+button,.pick{display:block;width:100%;min-height:48px;margin-top:12px;padding:12px;border-radius:12px;border:1px solid #8a6a55;background:none;color:inherit;font:600 16px system-ui,sans-serif;text-align:center;cursor:pointer}
+.main{background:#f0a94b;color:#2b1a12;border:0}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick:focus-within,button:focus-visible{outline:3px solid #fff}
+p{font-size:14px;opacity:.85}
+</style></head><body><main>
+<h1>Како стои иконата?</h1>
+<div class="home" id="home"></div>
+<button id="wall">Смени позадина: светла / темна</button>
+<label class="pick main">Избери своја икона<input type="file" id="file" accept="image/*"></label>
+<label>Име под иконата<input type="text" id="name" value="Кафе" maxlength="30"></label>
+<label>Големина на сликата<input type="range" id="zoom" min="40" max="160" value="100"></label>
+<label>Боја зад сликата<input type="color" id="bg" value="#c9732f"></label>
+<button id="install" class="main" hidden="">Инсталирај на телефон</button>
+<button id="zip">Симни PWA со оваа икона (ZIP)</button>
+<p id="msg" role="status"></p>
+</main><script>
+const SRC='<!doctype html>\n'+document.documentElement.outerHTML+'</body></html>';
+const $=i=>document.getElementById(i);let img=null;
+function cup(x){ // 512x512
+  x.lineCap='round';x.lineJoin='round';x.strokeStyle='#fff6e8';x.fillStyle='#fff6e8';
+  x.lineWidth=24;x.beginPath();x.arc(338,272,42,-Math.PI/2,Math.PI/2);x.stroke();
+  x.beginPath();x.moveTo(142,212);x.lineTo(338,212);x.lineTo(338,268);x.bezierCurveTo(338,334,300,360,262,360);x.lineTo(218,360);x.bezierCurveTo(180,360,142,334,142,268);x.closePath();x.fill();
+  x.fillStyle='#4a2414';x.beginPath();x.ellipse(240,214,84,15,0,0,7);x.fill();
+  x.lineWidth=20;x.beginPath();x.moveTo(140,392);x.lineTo(340,392);x.stroke();
+  x.lineWidth=15;for(const a of[205,240,275]){x.beginPath();x.moveTo(a,178);x.bezierCurveTo(a-20,156,a+20,142,a,118);x.stroke()}
+}
+function icon(n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
+  x.imageSmoothingQuality='high';x.fillStyle=$('bg').value;x.fillRect(0,0,n,n);const z=$('zoom').value/100;
+  x.translate(n/2,n/2);x.scale(z,z);
+  if(img){const s=n/Math.max(img.width,img.height);x.drawImage(img,-img.width*s/2,-img.height*s/2,img.width*s,img.height*s)}
+  else{x.scale(n/512,n/512);x.translate(-256,-256);cup(x)}return c}
+const shapes=[['iPhone',.23,1],['Android круг',.5,1.145],['Android заоблен',.3,1.145]];
+function draw(){const s=icon(512);$('home').innerHTML='';
+  for(const[t,r,k]of shapes){const f=document.createElement('figure'),c=document.createElement('canvas');c.width=c.height=192;
+    const x=c.getContext('2d');x.imageSmoothingQuality='high';x.beginPath();x.roundRect(0,0,192,192,192*r);x.clip();const d=192*k;x.drawImage(s,(192-d)/2,(192-d)/2,d,d);
+    const n=document.createElement('figcaption');n.textContent=$('name').value||'Кафе';const m=document.createElement('small');m.textContent=t;f.append(c,n,m);$('home').append(f)}}
+for(const i of['name','zoom','bg'])$(i).oninput=draw;
+$('wall').onclick=()=>$('home').classList.toggle('light');
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image;i.onload=()=>{img=i;$('zoom').value=100;$('msg').textContent='';draw()};i.onerror=()=>$('msg').textContent='Сликата не може да се отвори. Пробај PNG или JPG.';i.src=URL.createObjectURL(f)};
+const SW=`self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
+e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();e.waitUntil(caches.open('ikona').then(k=>k.put(e.request,c)))}return r})
+.catch(async()=>(await caches.match(e.request))||Response.error()))});
+`;
+const T=[...Array(256).keys()].map(n=>{for(let i=0;i<8;i++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n>>>0});
+const crc=b=>{let c=~0;for(const v of b)c=T[(c^v)&255]^c>>>8;return~c>>>0};
+function zip(fs){const out=[],cen=[];let off=0;const e=new TextEncoder;
+  for(const[n,b]of fs){const N=e.encode(n),h=new DataView(new ArrayBuffer(26));h.setUint16(0,20,true);h.setUint16(8,0x5d9b,true);h.setUint32(10,crc(b),true);h.setUint32(14,b.length,true);h.setUint32(18,b.length,true);h.setUint16(22,N.length,true);
+    const H=new Uint8Array(h.buffer);out.push(new Uint8Array([80,75,3,4]),H,N,b);
+    const o=new DataView(new ArrayBuffer(14));o.setUint32(10,off,true);cen.push(new Uint8Array([80,75,1,2,20,0]),H,new Uint8Array(o.buffer),N);off+=30+N.length+b.length}
+  const cs=cen.reduce((a,b)=>a+b.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,fs.length,true);z.setUint16(10,fs.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
+  return new Blob([...out,...cen,z.buffer],{type:'application/zip'})}
+$('zip').onclick=async()=>{try{const e=new TextEncoder,name=$('name').value.trim()||'Кафе';
+  const esc=name.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
+  const html=SRC.replace(/<title>.*?<\/title>/,()=>'<title>'+esc+'</title>').replace(/(app-title" content=")[^"]*/,(_,a)=>a+esc);
+  const ic=[192,512].flatMap(n=>['any','maskable'].map(purpose=>({src:`icon-${n}.png`,sizes:`${n}x${n}`,type:'image/png',purpose})));
+  const man={name,short_name:name,id:'./',start_url:'./',scope:'./',display:'standalone',lang:'mk',background_color:'#2b1a12',theme_color:'#2b1a12',icons:ic};
+  const fs=[['index.html',e.encode(html)],['manifest.webmanifest',e.encode(JSON.stringify(man,null,1))],['sw.js',e.encode(SW)]];
+  for(const n of[180,192,512]){const b=await new Promise(r=>icon(n).toBlob(r,'image/png'));fs.push([`icon-${n}.png`,new Uint8Array(await b.arrayBuffer())])}
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip(fs));a.download='ikona-pwa.zip';a.click();$('msg').textContent='ZIP-от е подготвен. Качи ги фајловите на HTTPS хостинг.'}
+  catch(x){$('msg').textContent='ZIP-от не успеа: '+x.message}};
+let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;$('install').hidden=true}};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+draw();
+</script></body></html></body></html>
