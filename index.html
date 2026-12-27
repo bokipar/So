@@ -1,48 +1,66 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="mk"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Кафе</title>
 <meta name="apple-mobile-web-app-title" content="Кафе">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2b1a12">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<script>
+// iPhone ја зема иконата од apple-touch-icon, па тука ја ставаме зачуваната слика
+function setIcon(src,name){
+  document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(l=>l.remove());
+  const l=document.createElement('link');l.rel='apple-touch-icon';l.setAttribute('sizes','180x180');l.href=src;document.head.append(l);
+  document.title=name;document.querySelector('meta[name="apple-mobile-web-app-title"]').content=name;
+}
+{let t=null;try{t=JSON.parse(localStorage.getItem('ikona-telefon'))}catch{}
+setIcon(t&&t.src||'icon-180.png',t&&t.name||'Кафе');
+// На iPhone manifest би го наметнал старото име и икона
+if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){const m=document.createElement('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.append(m)}}
+</script>
 <style>
-*{box-sizing:border-box}[hidden]{display:none!important}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#2b1a12;color:#fbf1e4;font:16px/1.45 system-ui,sans-serif}
-main{max-width:480px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
-h1{font-size:24px;margin:0 0 16px}
-.home{border-radius:24px;padding:24px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px 8px;background:linear-gradient(160deg,#24526b,#16202e)}
-.home.light{background:linear-gradient(160deg,#fdf6ea,#c9dfe6);color:#1c1c1c}
-figure{margin:0;text-align:center;font-size:13px;min-width:0}
-figure canvas{display:block;width:64px;height:64px;margin:0 auto 6px}
-figcaption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-small{display:block;font-size:12px;opacity:.75}
-label{display:block;margin-top:16px;font-size:15px}
-input[type=text]{width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid #8a6a55;background:#3a261b;color:inherit;font:inherit}
-input[type=range]{width:100%;height:32px;accent-color:#f0a94b}
-input[type=color]{width:64px;height:44px;border:0;background:none;display:block}
-button,.pick{display:block;width:100%;min-height:48px;margin-top:12px;padding:12px;border-radius:12px;border:1px solid #8a6a55;background:none;color:inherit;font:600 16px system-ui,sans-serif;text-align:center;cursor:pointer}
+main{max-width:480px;margin:auto;padding:20px 16px 32px}
+h1{font-size:32px;line-height:1.05;margin:0 0 16px}
+.scr{position:relative;height:420px;border-radius:32px;padding:16px 16px 14px;display:flex;flex-direction:column;background:linear-gradient(160deg,#2f7390,#16202e);color:#fff;overflow:hidden}
+.scr.light{background:linear-gradient(160deg,#fdf6ea,#a9ccd8);color:#1c1c1c}
+.scr.full{position:fixed;inset:0;height:100%;border-radius:0;z-index:9}
+#clock{font-size:52px;font-weight:300;text-align:center;line-height:1.1;margin:8px 0 22px}
+.grid,.dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px}
+.dock{margin-top:auto;padding:12px 0;border-radius:26px;background:#ffffff38}
+.app{text-align:center;font-size:13px}
+.app canvas,.app i{display:block;width:60px;height:60px;margin:0 auto 5px}
+.app i{background:#ffffff4d}.light .app i{background:#0000001f}
+.app span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hint{text-align:center;font-size:13px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+button,.pick{display:block;width:100%;min-height:48px;margin-top:12px;padding:10px;border-radius:12px;border:1px solid #8a6a55;background:none;color:inherit;font:600 16px system-ui,sans-serif;text-align:center;cursor:pointer}
+.row button{margin:0;font-size:15px}.row [aria-pressed=true]{background:#fbf1e4;color:#2b1a12}
 .main{background:#f0a94b;color:#2b1a12;border:0}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
-.pick:focus-within,button:focus-visible{outline:3px solid #fff}
-p{font-size:14px;opacity:.85}
+.pick:focus-within,button:focus-visible,input:focus-visible{outline:3px solid #fff}
+label{display:block;margin-top:16px}
+input[type=text]{width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid #8a6a55;background:#3a261b;color:inherit;font:inherit}
+input[type=range]{width:100%;height:44px;accent-color:#f0a94b}
+input[type=color]{width:64px;height:44px;border:0;background:none;display:block}
 </style></head><body><main>
 <h1>Како стои иконата?</h1>
-<div class="home" id="home"></div>
-<button id="wall">Смени позадина: светла / темна</button>
+<div class="scr" id="scr"><div id="clock"></div><div class="grid" id="grid"></div><div class="dock" id="dock"></div><p id="hint" hidden>Допри за да се вратиш</p></div>
+<div class="row" id="shape"></div>
 <label class="pick main">Избери своја икона<input type="file" id="file" accept="image/*"></label>
+<button id="prep" class="main">Подготви ја за екран</button>
+<p id="msg" role="status"></p>
+<button id="full">Прикажи на цел екран</button>
+<button id="wall">Смени позадина: светла / темна</button>
 <label>Име под иконата<input type="text" id="name" value="Кафе" maxlength="30"></label>
 <label>Големина на сликата<input type="range" id="zoom" min="40" max="160" value="100"></label>
 <label>Боја зад сликата<input type="color" id="bg" value="#c9732f"></label>
-<button id="install" class="main" hidden="">Инсталирај на телефон</button>
-<button id="zip">Симни PWA со оваа икона (ZIP)</button>
-<p id="msg" role="status"></p>
-</main><script>
-const SRC='<!doctype html>\n'+document.documentElement.outerHTML+'</body></html>';
-const $=i=>document.getElementById(i);let img=null;
+<button id="reset">Врати ја кафе иконата</button>
+</main><script>{
+const $=i=>document.getElementById(i);let img=null,data='',shape=0;
 function cup(x){ // 512x512
   x.lineCap='round';x.lineJoin='round';x.strokeStyle='#fff6e8';x.fillStyle='#fff6e8';
   x.lineWidth=24;x.beginPath();x.arc(338,272,42,-Math.PI/2,Math.PI/2);x.stroke();
@@ -56,39 +74,33 @@ function icon(n){const c=document.createElement('canvas');c.width=c.height=n;con
   x.translate(n/2,n/2);x.scale(z,z);
   if(img){const s=n/Math.max(img.width,img.height);x.drawImage(img,-img.width*s/2,-img.height*s/2,img.width*s,img.height*s)}
   else{x.scale(n/512,n/512);x.translate(-256,-256);cup(x)}return c}
+
 const shapes=[['iPhone',.23,1],['Android круг',.5,1.145],['Android заоблен',.3,1.145]];
-function draw(){const s=icon(512);$('home').innerHTML='';
-  for(const[t,r,k]of shapes){const f=document.createElement('figure'),c=document.createElement('canvas');c.width=c.height=192;
-    const x=c.getContext('2d');x.imageSmoothingQuality='high';x.beginPath();x.roundRect(0,0,192,192,192*r);x.clip();const d=192*k;x.drawImage(s,(192-d)/2,(192-d)/2,d,d);
-    const n=document.createElement('figcaption');n.textContent=$('name').value||'Кафе';const m=document.createElement('small');m.textContent=t;f.append(c,n,m);$('home').append(f)}}
-for(const i of['name','zoom','bg'])$(i).oninput=draw;
-$('wall').onclick=()=>$('home').classList.toggle('light');
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image;i.onload=()=>{img=i;$('zoom').value=100;$('msg').textContent='';draw()};i.onerror=()=>$('msg').textContent='Сликата не може да се отвори. Пробај PNG или JPG.';i.src=URL.createObjectURL(f)};
-const SW=`self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
-e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();e.waitUntil(caches.open('ikona').then(k=>k.put(e.request,c)))}return r})
-.catch(async()=>(await caches.match(e.request))||Response.error()))});
-`;
-const T=[...Array(256).keys()].map(n=>{for(let i=0;i<8;i++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n>>>0});
-const crc=b=>{let c=~0;for(const v of b)c=T[(c^v)&255]^c>>>8;return~c>>>0};
-function zip(fs){const out=[],cen=[];let off=0;const e=new TextEncoder;
-  for(const[n,b]of fs){const N=e.encode(n),h=new DataView(new ArrayBuffer(26));h.setUint16(0,20,true);h.setUint16(8,0x5d9b,true);h.setUint32(10,crc(b),true);h.setUint32(14,b.length,true);h.setUint32(18,b.length,true);h.setUint16(22,N.length,true);
-    const H=new Uint8Array(h.buffer);out.push(new Uint8Array([80,75,3,4]),H,N,b);
-    const o=new DataView(new ArrayBuffer(14));o.setUint32(10,off,true);cen.push(new Uint8Array([80,75,1,2,20,0]),H,new Uint8Array(o.buffer),N);off+=30+N.length+b.length}
-  const cs=cen.reduce((a,b)=>a+b.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,fs.length,true);z.setUint16(10,fs.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
-  return new Blob([...out,...cen,z.buffer],{type:'application/zip'})}
-$('zip').onclick=async()=>{try{const e=new TextEncoder,name=$('name').value.trim()||'Кафе';
-  const esc=name.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
-  const html=SRC.replace(/<title>.*?<\/title>/,()=>'<title>'+esc+'</title>').replace(/(app-title" content=")[^"]*/,(_,a)=>a+esc);
-  const ic=[192,512].flatMap(n=>['any','maskable'].map(purpose=>({src:`icon-${n}.png`,sizes:`${n}x${n}`,type:'image/png',purpose})));
-  const man={name,short_name:name,id:'./',start_url:'./',scope:'./',display:'standalone',lang:'mk',background_color:'#2b1a12',theme_color:'#2b1a12',icons:ic};
-  const fs=[['index.html',e.encode(html)],['manifest.webmanifest',e.encode(JSON.stringify(man,null,1))],['sw.js',e.encode(SW)]];
-  for(const n of[180,192,512]){const b=await new Promise(r=>icon(n).toBlob(r,'image/png'));fs.push([`icon-${n}.png`,new Uint8Array(await b.arrayBuffer())])}
-  const a=document.createElement('a');a.href=URL.createObjectURL(zip(fs));a.download='ikona-pwa.zip';a.click();$('msg').textContent='ZIP-от е подготвен. Качи ги фајловите на HTTPS хостинг.'}
-  catch(x){$('msg').textContent='ZIP-от не успеа: '+x.message}};
-let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('install').hidden=false});
-$('install').onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;$('install').hidden=true}};
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+const K='ikona-proba';
+function save(){try{localStorage.setItem(K,JSON.stringify({data,shape,name:$('name').value,zoom:$('zoom').value,bg:$('bg').value,light:$('scr').classList.contains('light')}))}catch{}}
+function app(parent,mine){const r=shapes[shape][1],k=shapes[shape][2],f=document.createElement('div');f.className='app';
+  if(mine){const c=document.createElement('canvas');c.width=c.height=240;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.beginPath();x.roundRect(0,0,240,240,240*r);x.clip();const d=240*k;x.drawImage(icon(512),(240-d)/2,(240-d)/2,d,d);
+    const n=document.createElement('span');n.textContent=$('name').value||'Кафе';f.append(c,n)}
+  else{const i=document.createElement('i');i.style.borderRadius=r*100+'%';f.append(i)}
+  parent.append(f)}
+function draw(){$('grid').innerHTML=$('dock').innerHTML='';for(let i=0;i<7;i++)app($('grid'),i==5);for(let i=0;i<4;i++)app($('dock'),0);
+  $('shape').innerHTML=shapes.map((s,i)=>`<button aria-pressed="${i==shape}">${s[0]}</button>`).join('');
+  [...$('shape').children].forEach((b,i)=>b.onclick=()=>{shape=i;draw();save()})}
+function load(src,done){const i=new Image;i.onload=()=>{img=i;done&&done(i);draw()};i.onerror=()=>$('msg').textContent='Сликата не може да се отвори. Пробај PNG или JPG.';i.src=src}
+for(const i of['name','zoom','bg'])$(i).oninput=()=>{draw();save()};
+$('wall').onclick=()=>{$('scr').classList.toggle('light');save()};
+$('full').onclick=e=>{e.stopPropagation();$('scr').classList.add('full');$('hint').hidden=false};
+$('scr').onclick=()=>{$('scr').classList.remove('full');$('hint').hidden=true};
+addEventListener('keydown',e=>{if(e.key=='Escape')$('scr').click()});
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader;r.onload=()=>load(r.result,i=>{$('zoom').value=100;$('msg').textContent='';
+  const s=Math.min(1,512/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s||512;c.height=i.height*s||512;c.getContext('2d').drawImage(i,0,0,c.width,c.height);data=c.toDataURL('image/png');save()});r.readAsDataURL(f)};
+$('reset').onclick=()=>{img=null;data='';$('name').value='Кафе';$('zoom').value=100;$('bg').value='#c9732f';$('msg').textContent='';draw();save();try{localStorage.removeItem('ikona-telefon')}catch{}setIcon('icon-180.png','Кафе')};
+const HOW='Готово. Сега притисни Share (Сподели) → Add to Home Screen.';
+$('prep').onclick=()=>{const name=$('name').value.trim()||'Кафе',src=icon(180).toDataURL('image/png');setIcon(src,name);
+  try{localStorage.setItem('ikona-telefon',JSON.stringify({src,name}));sessionStorage.setItem('gotovo','1');location.reload()}catch{$('msg').textContent=HOW}};
+try{if(sessionStorage.getItem('gotovo')){sessionStorage.removeItem('gotovo');$('msg').textContent=HOW}}catch{}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const tick=()=>{const d=new Date;$('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,5000);
+try{const s=JSON.parse(localStorage.getItem(K));if(s){shape=shapes[s.shape]?s.shape:0;for(const i of['name','zoom','bg'])if(s[i])$(i).value=s[i];$('scr').classList.toggle('light',!!s.light);if(s.data){data=s.data;load(data)}}}catch{}
 draw();
-</script></body></html></body></html>
+}</script></body></html>
